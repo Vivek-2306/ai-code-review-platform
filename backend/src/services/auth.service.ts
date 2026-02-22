@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { AppDataSource } from "@/config/datasource";
 import { User } from "@/models/postgres/user.entity";
+import { UserGitConnection } from "@/models/postgres/user-git-connection.entity";
 import { PasswordUtil } from "@/utils/password.util";
 import { EmailUtil } from "@/utils/email.util";
 import { JWTUtil, TokenPair, DecodedTokenPayload } from "@/utils/jwt.util";
@@ -322,6 +323,26 @@ class AuthService {
             userId: user.id,
             email: user.email,
         });
+
+        // Save Git connection for git providers
+        if (['github', 'gitlab', 'bitbucket'].includes(provider)) {
+            const repo = AppDataSource.getRepository(UserGitConnection);
+            const prov = provider as 'github' | 'gitlab' | 'bitbucket';
+            let connection = await repo.findOne({
+                where: { userId: user.id, provider: prov },
+            });
+            if (connection) {
+                connection.accessToken = accessToken;
+                await repo.save(connection);
+            } else {
+                connection = repo.create({
+                    userId: user.id,
+                    provider: prov,
+                    accessToken,
+                });
+                await repo.save(connection);
+            }
+        }
 
         return {
             user: {

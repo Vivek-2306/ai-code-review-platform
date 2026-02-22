@@ -15,9 +15,9 @@ export interface OAuthProvider {
 }
 
 const LOGIN_SCOPES: Record<string, string> = {
-    github: 'user:email',
-    gitlab: 'read_user',
-    bitbucket: 'account email',
+    github: 'repo read:user user:email',
+    gitlab: 'api read_api read_repository read_user',
+    bitbucket: 'repository account email',
     google: 'openid email profile',
 };
 
@@ -131,11 +131,8 @@ export class OAuthService {
             client_secret: oauthProvider.clientSecret,
             code,
             redirect_uri: oauthProvider.redirectUri,
+            grant_type: 'authorization_code',
         };
-
-        if (provider === 'google') {
-            tokenData.grant_type = 'authorization_code';
-        }
 
         const headers: Record<string, string> = {
             Accept: 'application/json',

@@ -46,10 +46,12 @@ export async function authenticateToken(req: AuthRequest, res: Response, next: N
     } catch (error: any) {
         if (error.message === 'Token expired') {
             res.status(401).json({ error: 'Token expired' });
+            return;
         }
 
         if (error.message === 'Invalid token') {
             res.status(401).json({ error: 'Invalid token' });
+            return;
         }
 
         res.status(500).json({ error: 'Authentication failed' });
@@ -58,8 +60,7 @@ export async function authenticateToken(req: AuthRequest, res: Response, next: N
 
 export async function optionalAuth(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
     try {
-        const authHeader = req.headers.authorization;
-        const token = authHeader && authHeader.split(' ')[1];
+        const token = tokenStorageService.getAccessToken(req);
 
         if (token) {
             const isBlacklisted = await tokenBlacklistService.isTokenBlacklisted(token);

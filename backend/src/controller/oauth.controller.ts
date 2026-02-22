@@ -3,6 +3,7 @@ import { authService } from '../services/auth.service';
 import { tokenStorageService } from '../services/token-storage.service';
 import { oauthStateService } from '../services/oauth-state.service';
 import { oauthService } from '../services/oauth.service';
+import { sessionService } from '../services/session.service';
 import { AppDataSource } from '@/config/datasource';
 import { UserGitConnection } from '@/models/postgres/user-git-connection.entity';
 import { env } from '@/config/env';
@@ -92,6 +93,23 @@ export class OAuthController {
                 codeStr,
                 stateStr
             );
+
+            const ipAddress = req.ip || req.socket.remoteAddress;
+            const userAgent = req.headers['user-agent'];
+            const sessionId = await sessionService.createSession(
+                result.user.id,
+                result.user.email,
+                ipAddress,
+                userAgent
+            );
+
+            res.cookie('session_id', sessionId, {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: 'lax',
+                maxAge: sessionService.getSessionTimeout(),
+                path: '/',
+            });
 
             tokenStorageService.setTokensAsCookies(
                 res,

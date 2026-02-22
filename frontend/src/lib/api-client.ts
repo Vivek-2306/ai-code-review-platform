@@ -80,6 +80,7 @@ export class ApiClient {
     const url = path.startsWith('http') ? path : `${this.baseURL}${path}`;
 
     const response = await fetch(url, {
+      credentials: 'include',
       ...config,
       headers: {
         ...this.defaultHeaders,
