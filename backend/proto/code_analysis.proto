@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package code_analysis;
+
+service CodeAnalysisService {
+    rpc AnalyzeCode(AnalyzeCodeRequest) returns (AnalyzeCodeResponse);
+
+    rpc StreamAnalysisProgress(StreamAnalysisProgressRequest) returns (stream AnalysisProgress); 
+
+    rpc BatchAnalyzeCode(BatchAnalyzeCodeRequest) returns (BatchAnalyzeCodeResponse); 
+}
+
+message AnalyzeCodeRequest {
+    string snippet_id = 1;
+    string file_path = 2;
+    string code_content = 3;
+    string language = 4;
+}
+
+message AnalyzeCodeResponse {
+    string snippet_id = 1;
+    string status = 2;
+    string analysis_result = 3;
+    repeated Issue issues = 4;
+}
+
+message Issue {
+    string severity = 1;
+    uint32 line_number = 2;
+    string message = 3;
+    string suggestion = 4;
+}
+
+message StreamAnalysisProgressRequest {
+    string review_id = 1;
+}
+
+message AnalysisProgress {
+    string review_id = 1;
+    string status = 2;
+    uint32 percentage_complete = 3;
+    string current_step = 4;
+}
+
+message BatchAnalyzeCodeRequest {
+    repeated AnalyzeCodeRequest snippets = 1;
+}
+
+message BatchAnalyzeCodeResponse {
+    repeated AnalyzeCodeResponse results = 1;
+}
